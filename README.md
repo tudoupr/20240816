@@ -1,25 +1,25 @@
 # learning_tf2_cpp
 
-基于 ROS 2 TF2 的海龟跟随示例。程序将两只海龟的位姿广播为 `world -> turtle1`、`world -> turtle2` 坐标变换，并由 `turtle2` 监听 `turtle1` 的 TF，生成速度指令实现跟随。
+A ROS 2 TF2 example in which one turtle follows another. The package broadcasts the poses of two turtles as `world -> turtle1` and `world -> turtle2` transforms, then has `turtle2` look up `turtle1` through TF and generate velocity commands to follow it.
 
-## 功能
+## Features
 
-- 启动 `turtlesim` 仿真窗口。
-- 将 `turtle1`、`turtle2` 的位姿转换为 TF 变换并广播到 `/tf`。
-- 通过 `/spawn` 创建 `turtle2`。
-- 监听 `turtle1` 相对于 `turtle2` 的坐标变换，按 1 Hz 发布 `/turtle2/cmd_vel`。
-- 启动 RViz2，加载 `turtle_tf.rviz` 查看 TF 坐标关系。
+- Starts a `turtlesim` window.
+- Converts the poses of `turtle1` and `turtle2` into TF transforms and broadcasts them on `/tf`.
+- Spawns `turtle2` through `/spawn`.
+- Looks up `turtle1` relative to `turtle2` and publishes `/turtle2/cmd_vel` at 1 Hz.
+- Starts RViz2 with `turtle_tf.rviz` to display the coordinate frames.
 
-## 环境依赖
+## Requirements
 
-- ROS 2（Humble 或 Jazzy）
-- `rclcpp`、`rclcpp_components`
-- `tf2`、`tf2_ros`
+- ROS 2 (Humble or Jazzy)
+- `rclcpp`, `rclcpp_components`
+- `tf2`, `tf2_ros`
 - `geometry_msgs`
 - `turtlesim`
 - `rviz2`
 
-安装依赖示例（以 Humble 为例）：
+Install dependencies (Humble example):
 
 ```bash
 sudo apt update
@@ -30,16 +30,17 @@ sudo apt install \
   ros-humble-rviz2
 ```
 
-## 构建与运行
+## Build and run
 
-将仓库放入 ROS 2 工作空间的 `src` 目录后构建：
+Clone the repository into a ROS 2 workspace `src` directory and build the package:
 
 ```bash
 mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src
 git clone https://github.com/tudoupr/20240816.git
 
-# 仓库根目录存在空的 COLCON_IGNORE，会让 colcon 跳过其下的 learning_tf2_cpp
+# The repository root contains an empty COLCON_IGNORE, which makes colcon
+# skip learning_tf2_cpp.
 rm -f 20240816/COLCON_IGNORE
 
 cd ~/ros2_ws
@@ -49,52 +50,52 @@ source install/setup.bash
 ros2 launch learning_tf2_cpp turtle_tf2_demo_launch.py
 ```
 
-启动后会看到：
+After launch:
 
-- `turtlesim` 窗口出现 `turtle1`。
-- `TurtleTfListener` 等待 `/spawn` 服务就绪后创建 `turtle2`，初始位置为 `(2.0, 2.0, 0.0)`。
-- RViz2 打开并加载 TF 显示配置。
-- `turtle2` 按当前 TF 关系持续朝 `turtle1` 移动。
+- `turtle1` appears in the `turtlesim` window.
+- Once the `/spawn` service is ready, `TurtleTfListener` spawns `turtle2` at `(2.0, 2.0, 0.0)`.
+- RViz2 opens with the TF display configuration loaded.
+- `turtle2` moves toward `turtle1` based on the current TF relationship.
 
-## 启动节点
+## Launched nodes
 
-| 节点 / 容器 | 作用 |
+| Node / container | Purpose |
 |-|-|
-| `turtlesim_node` | 海龟仿真器，提供位姿话题和 `/spawn` 服务 |
-| `turtle1_tf_broadcaster` | 加载 `TurtleTfBroadcaster`，广播 `world -> turtle1` |
-| `turtle2_tf_broadcaster` | 加载 `TurtleTfBroadcaster`，广播 `world -> turtle2` |
-| `turtle2_listen_turtle1` | 加载 `TurtleTfListener`，监听 TF 并控制 `turtle2` |
-| `rviz2` | 加载 `config/turtle_tf.rviz` 显示坐标帧 |
+| `turtlesim_node` | Turtle simulator providing pose topics and the `/spawn` service |
+| `turtle1_tf_broadcaster` | Loads `TurtleTfBroadcaster` and broadcasts `world -> turtle1` |
+| `turtle2_tf_broadcaster` | Loads `TurtleTfBroadcaster` and broadcasts `world -> turtle2` |
+| `turtle2_listen_turtle1` | Loads `TurtleTfListener`, listens to TF, and controls `turtle2` |
+| `rviz2` | Loads `config/turtle_tf.rviz` to display coordinate frames |
 
-## 话题、服务与 TF
+## Topics, services, and TF
 
-| 名称 | 类型 | 方向 / 说明 |
+| Name | Type | Direction / description |
 |-|-|-|
-| `/turtle1/pose` | `turtlesim/msg/Pose` | `turtlesim` → `TurtleTfBroadcaster` |
-| `/turtle2/pose` | `turtlesim/msg/Pose` | `turtlesim` → `TurtleTfBroadcaster` |
-| `/turtle2/cmd_vel` | `geometry_msgs/msg/Twist` | `TurtleTfListener` → `turtlesim`，1 Hz |
-| `/spawn` | `turtlesim/srv/Spawn` | `TurtleTfListener` 创建 `turtle2` |
-| `/tf` | `tf2_msgs/msg/TFMessage` | 广播 `world -> turtle1`、`world -> turtle2` |
+| `/turtle1/pose` | `turtlesim/msg/Pose` | `turtlesim` -> `TurtleTfBroadcaster` |
+| `/turtle2/pose` | `turtlesim/msg/Pose` | `turtlesim` -> `TurtleTfBroadcaster` |
+| `/turtle2/cmd_vel` | `geometry_msgs/msg/Twist` | `TurtleTfListener` -> `turtlesim`, 1 Hz |
+| `/spawn` | `turtlesim/srv/Spawn` | `TurtleTfListener` creates `turtle2` |
+| `/tf` | `tf2_msgs/msg/TFMessage` | Broadcasts `world -> turtle1` and `world -> turtle2` |
 
-## 参数
+## Parameters
 
-| 参数 | 默认值 | 节点 | 作用 |
+| Parameter | Default | Node | Purpose |
 |-|-|-|-|
-| `turtle_name` | `turtle1` | `TurtleTfBroadcaster` | 指定订阅的位姿话题及广播的子坐标系名称 |
-| `target_frame` | `turtle1` | `TurtleTfListener` | 指定 `turtle2` 要跟随的目标坐标系 |
+| `turtle_name` | `turtle1` | `TurtleTfBroadcaster` | Selects the pose topic to subscribe to and the child frame name to broadcast |
+| `target_frame` | `turtle1` | `TurtleTfListener` | Selects the target frame for `turtle2` to follow |
 
-## 跟随控制逻辑
+## Following control
 
-`TurtleTfListener` 使用 `target_frame` 在 `turtle2` 坐标系下的位置 `(x, y)` 计算速度：
+`TurtleTfListener` calculates velocity from the position `(x, y)` of `target_frame` as seen in the `turtle2` frame:
 
 ```text
 linear.x  = 0.5 * sqrt(x² + y²)
 angular.z = atan2(y, x)
 ```
 
-速度指令以 1 Hz 发布到 `/turtle2/cmd_vel`。
+The velocity command is published to `/turtle2/cmd_vel` at 1 Hz.
 
-## 目录结构
+## Repository layout
 
 ```text
 learning_tf2_cpp/
@@ -112,9 +113,9 @@ learning_tf2_cpp/
     └── turtle_tf_listener.cpp
 ```
 
-## 注意事项
+## Notes
 
-- 仓库根目录的 `COLCON_IGNORE` 会导致 `colcon` 跳过整个仓库目录；构建前需要移除，或者只把 `learning_tf2_cpp` 复制到工作空间的 `src` 下。
-- 启动 RViz2 需要图形显示环境。
-- `turtle2` 由监听节点自动创建，重复启动前先关闭旧的 `turtlesim` 和 launch 进程。
-- 包内 `LICENSE` 为 Apache-2.0。
+- The root `COLCON_IGNORE` causes `colcon` to skip the entire repository directory. Remove it before building, or copy only `learning_tf2_cpp` into the workspace `src` directory.
+- RViz2 requires a graphical display.
+- `turtle2` is spawned by the listener node. Stop any previous `turtlesim` and launch processes before starting again.
+- The package `LICENSE` is Apache-2.0.
